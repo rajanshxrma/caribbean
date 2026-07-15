@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: caribbean
+          POSTGRES_PASSWORD: caribbean
+          POSTGRES_DB: caribbean
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U caribbean"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      CARIBBEAN_DATABASE_URL: postgresql://caribbean:caribbean@localhost:5433/caribbean
+      CARIBBEAN_VOYAGE_API_KEY: ${{ secrets.CARIBBEAN_VOYAGE_API_KEY }}
+      CARIBBEAN_ANTHROPIC_API_KEY: ${{ secrets.CARIBBEAN_ANTHROPIC_API_KEY }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv pip install --system -e ".[dev]"
+
+      - name: Run test suite
+        run: pytest -v

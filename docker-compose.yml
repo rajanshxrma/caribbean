@@ -1,0 +1,17 @@
+# Local dev + CI: real Postgres+pgvector, no mocks. Matches the "no-mock
+# integration tests" discipline used across the rest of Rajan's projects --
+# tests run against this database, never a fake one.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: caribbean
+      POSTGRES_PASSWORD: caribbean
+      POSTGRES_DB: caribbean
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U caribbean"]
+      interval: 2s
+      timeout: 3s
+      retries: 20

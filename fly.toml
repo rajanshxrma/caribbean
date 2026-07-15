@@ -1,0 +1,26 @@
+app = "caribbean-rag"
+primary_region = "iad"
+
+[build]
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 512
+
+[env]
+  CARIBBEAN_EMBEDDING_MODEL = "voyage-3.5"
+  CARIBBEAN_GENERATION_MODEL = "claude-opus-4-8"
+
+# Secrets (set via `fly secrets set`, never committed):
+#   CARIBBEAN_DATABASE_URL
+#   CARIBBEAN_VOYAGE_API_KEY
+#   CARIBBEAN_ANTHROPIC_API_KEY
+#   CARIBBEAN_API_KEYS
