@@ -14,6 +14,11 @@ import pytest_asyncio
 os.environ.setdefault(
     "CARIBBEAN_DATABASE_URL", "postgresql://caribbean:caribbean@localhost:5433/caribbean"
 )
+# Tests re-run generator.py's real Claude calls on every full-suite run --
+# during iterative debugging that's many real, billed calls. Default to the
+# cheap tier for test runs; production pins claude-opus-4-8 explicitly in
+# fly.toml regardless of this default, so it never affects a deployed instance.
+os.environ.setdefault("CARIBBEAN_GENERATION_MODEL", "claude-haiku-4-5")
 
 from caribbean.vectorstore import VectorStore  # noqa: E402
 

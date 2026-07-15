@@ -30,6 +30,20 @@ _INSTRUCTIONS = (
     "-- never guess or make something up. Be concise and specific."
 )
 
+# Adaptive thinking + effort are only valid on this tier of models -- Haiku
+# 4.5 (used in tests to keep the no-mock suite cheap; thinking tokens bill
+# the same whether shown or not, so this isn't just a model swap, it's the
+# actual cost lever) rejects both parameters with a 400.
+_ADAPTIVE_THINKING_MODELS = {
+    "claude-opus-4-8",
+    "claude-opus-4-7",
+    "claude-opus-4-6",
+    "claude-sonnet-5",
+    "claude-sonnet-4-6",
+    "claude-fable-5",
+    "claude-mythos-5",
+}
+
 
 @dataclass
 class Citation:
@@ -69,14 +83,17 @@ def generate_answer(query: str, retrieved: list[SearchResult]) -> Answer:
         )
     context = "\n\n---\n\n".join(context_parts)
 
-    response = _client.messages.create(
+    request_kwargs: dict = dict(
         model=settings.generation_model,
         max_tokens=1024,
         system=_INSTRUCTIONS,
-        thinking={"type": "adaptive"},
-        output_config={"effort": "medium"},
         messages=[{"role": "user", "content": f"Context:\n{context}\n\nQuestion: {query}"}],
     )
+    if settings.generation_model in _ADAPTIVE_THINKING_MODELS:
+        request_kwargs["thinking"] = {"type": "adaptive"}
+        request_kwargs["output_config"] = {"effort": "medium"}
+
+    response = _client.messages.create(**request_kwargs)
 
     text = "".join(block.text for block in response.content if block.type == "text")
     avg_similarity = sum(r.similarity for r in retrieved) / len(retrieved)
