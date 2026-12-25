@@ -72,3 +72,5 @@ fly deploy
 - 31 tests, no mocks anywhere in the suite. CI runs the 23 that only need a real Postgres+pgvector and skips the 8 that call Voyage or Claude, since those need real keys.
 - Deployed to Fly.io at [caribbean-rag.fly.dev](https://caribbean-rag.fly.dev). Directly curled in production: `/health` (200), `/ingest` with a wrong key (401, correctly rejected before any paid API call fires), and the full `/ingest → /query` pipeline, a real document in, a real cited answer out.
 - Scales to zero when idle (`auto_stop_machines`), confirmed live: one of the two provisioned machines returns to `stopped` automatically between requests.
+
+If you found this useful, consider starring the repo. It helps other people find it.
