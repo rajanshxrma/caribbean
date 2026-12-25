@@ -10,7 +10,7 @@ $ curl -X POST https://caribbean-rag.fly.dev/query \
     -d '{"question": "What was Q3 revenue?"}'
 ```
 
-Upload a document, ask a question, get an answer grounded in the ingested text with `[source, page]` citations: never a guess. Built on Claude for generation and Voyage AI for embeddings, backed by Postgres + pgvector.
+Upload a document, ask a question, get an answer with `[source, page]` citations. Claude is told to answer only from the retrieved text and to say so when the documents don't cover the question. Built on Claude for generation and Voyage AI for embeddings, backed by Postgres + pgvector.
 
 ## Architecture
 
@@ -28,7 +28,7 @@ POST /query   →  embed query (Voyage)    →  retrieve (cosine similarity)  �
 
 ## Why this exists
 
-Most of my other projects (`maxwell`, `Keep`, `langchain-apple-foundation-models`) run entirely on-device: Apple Silicon, Apple's on-device Foundation Models, no cloud calls. `caribbean` is the deliberate exception: a real deployed, containerized, multi-tenant cloud service (auth, rate limiting, a managed Postgres instance, a public URL) built to prove the same engineering discipline (grounded generation, no-mock integration tests, real bugs found and fixed) works in a standard cloud-backend shape too.
+Most of my other projects (`maxwell`, `Keep`, `langchain-apple-foundation-models`) run entirely on-device: Apple Silicon, Apple's on-device Foundation Models, no cloud calls. `caribbean` is the deliberate exception: a real deployed, containerized cloud service (auth, rate limiting, a managed Postgres instance, a public URL) built to prove the same engineering discipline (grounded generation, no-mock integration tests, real bugs found and fixed) works in a standard cloud-backend shape too.
 
 ## Local development
 
@@ -69,6 +69,6 @@ fly deploy
 
 **Live and fully verified**, end to end, against real infrastructure, nothing here is asserted from reading the code:
 
-- All 31 tests pass against real Postgres+pgvector (Neon), real Voyage embeddings, real Claude generation. No mocks anywhere in the suite.
+- 31 tests, no mocks anywhere in the suite. CI runs the 23 that only need a real Postgres+pgvector and skips the 8 that call Voyage or Claude, since those need real keys.
 - Deployed to Fly.io at [caribbean-rag.fly.dev](https://caribbean-rag.fly.dev). Directly curled in production: `/health` (200), `/ingest` with a wrong key (401, correctly rejected before any paid API call fires), and the full `/ingest → /query` pipeline, a real document in, a real cited answer out.
 - Scales to zero when idle (`auto_stop_machines`), confirmed live: one of the two provisioned machines returns to `stopped` automatically between requests.

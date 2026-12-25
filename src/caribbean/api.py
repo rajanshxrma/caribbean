@@ -1,5 +1,5 @@
 """FastAPI app: POST /ingest a document, POST /query it for a grounded,
-cited answer. The deployed, multi-tenant sibling of stacks' CLI.
+cited answer. The deployed sibling of stacks' CLI.
 """
 
 from __future__ import annotations
